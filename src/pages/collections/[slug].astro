@@ -1,0 +1,166 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumbs from '@components/Breadcrumbs.astro';
+import ProductCard from '@components/ProductCard.astro';
+import EnquireCta from '@components/EnquireCta.astro';
+import JsonLd from '@components/JsonLd.astro';
+import { Image } from 'astro:assets';
+import { collections, getCollection } from '@data/collections';
+import { getProductsByCollection } from '@data/products';
+import type { Collection } from '@data/types';
+
+export function getStaticPaths() {
+  return collections.map((collection) => ({
+    params: { slug: collection.slug },
+    props: { collection },
+  }));
+}
+
+interface Props {
+  collection: Collection;
+}
+
+const { collection } = Astro.props;
+const products = getProductsByCollection(collection.slug);
+const siteBase = Astro.site?.origin ?? 'https://selvani.example';
+const pageUrl = `${siteBase}/collections/${collection.slug}`;
+
+const graph = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `${collection.name} — SÉLVANI`,
+    description: collection.summary,
+    url: pageUrl,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteBase}/` },
+      { '@type': 'ListItem', position: 2, name: 'Collections', item: `${siteBase}/collections` },
+      { '@type': 'ListItem', position: 3, name: collection.name, item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: `${collection.name} pieces`,
+    itemListElement: products.map((product, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      url: `${siteBase}/products/${product.slug}`,
+      name: product.name,
+    })),
+  },
+];
+
+const breadcrumb = [
+  { label: 'Home', href: '/' },
+  { label: 'Collections', href: '/collections' },
+  { label: collection.name },
+];
+---
+
+<BaseLayout
+  title={`${collection.name} — SÉLVANI`}
+  description={collection.summary}
+  canonicalPath={`/collections/${collection.slug}`}
+  image={collection.hero}
+  imageAlt={collection.heroAlt}
+  type="website"
+>
+  <slot name="head">
+    <JsonLd data={graph} />
+  </slot>
+
+  <section class="border-t border-border bg-bg-alt">
+    <div class="container-content py-20 md:py-28 lg:py-32">
+      <Breadcrumbs items={breadcrumb} />
+
+      <div class="mt-8 grid gap-12 lg:grid-cols-12 lg:gap-8 lg:items-end">
+        <div class="lg:col-span-6">
+          <p class="eyebrow">{collection.index} — Collection</p>
+          <h1 class="mt-6 font-display text-4xl leading-[1.05] tracking-tight text-ink sm:text-5xl lg:text-[3.75rem]">
+            {collection.name}
+          </h1>
+          <p class="mt-6 max-w-[42ch] text-lg leading-relaxed text-ink/80">{collection.tagline}</p>
+        </div>
+        <div class="lg:col-span-5 lg:col-start-8">
+          {collection.paragraphs.map((paragraph) => (
+            <p class="mt-4 first:mt-0 max-w-[58ch] text-sm leading-relaxed text-ink/70 sm:text-base">
+              {paragraph}
+            </p>
+          ))}
+        </div>
+      </div>
+
+      <div class="mt-14 relative aspect-[16/10] overflow-hidden bg-stone">
+        <Image
+          src={collection.hero}
+          alt={collection.heroAlt}
+          widths={[768, 1200, 1600]}
+          sizes="(min-width: 1280px) 1280px, 92vw"
+          format="webp"
+          quality={80}
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+          class="img-outline h-full w-full object-cover"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-border" aria-labelledby="pieces-heading">
+    <div class="container-content py-20 md:py-28 lg:py-32">
+      <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p class="eyebrow">Pieces</p>
+          <h2
+            id="pieces-heading"
+            class="mt-4 font-display text-3xl leading-[1.12] text-ink sm:text-4xl"
+          >
+            In the {collection.name.toLowerCase()} collection
+          </h2>
+        </div>
+        <p class="max-w-xs text-sm leading-relaxed text-ink/65">{collection.note}</p>
+      </div>
+
+      <ul class="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8">
+        {products.map((product) => (
+          <li>
+            <ProductCard product={product} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="border-t border-border bg-ink text-paper">
+    <div class="container-content py-20 md:py-24">
+      <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div class="max-w-xl">
+          <p class="eyebrow text-paper/70">Enquiries</p>
+          <h2 class="mt-6 font-display text-3xl leading-[1.12] text-paper sm:text-4xl">
+            Enquire about {collection.name.toLowerCase()}.
+          </h2>
+          <p class="mt-4 max-w-md text-sm leading-relaxed text-paper/70">
+            Tell us the piece, size and colour you are considering, and we will reply with fabric,
+            fit and availability.
+          </p>
+        </div>
+        <div class="flex flex-col items-start gap-4">
+          <EnquireCta
+            label="Enquire via WhatsApp"
+            variant="light"
+            message={`Hello SÉLVANI — I would like to enquire about the ${collection.name} collection.`}
+          />
+          <p class="text-xs leading-relaxed text-paper/55">
+            No prices are listed and no payment is taken on this site.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,83 @@
+---
+import { Image } from 'astro:assets';
+import atelier from '@assets/images/atelier-detail.jpg';
+
+const principles = [
+  {
+    number: '01',
+    title: 'Restraint',
+    body: 'Nothing is added for effect. If a detail does not serve the garment, it is removed before the pattern is cut.',
+  },
+  {
+    number: '02',
+    title: 'Material honesty',
+    body: 'What the cloth is, the garment shows. Wool reads as wool, cotton as cotton. No coatings, no disguises.',
+  },
+  {
+    number: '03',
+    title: 'Longevity',
+    body: 'Designed for years of wear, not one season of attention. Cut to be repaired, altered and kept.',
+  },
+];
+---
+
+<section
+  id="philosophy"
+  class="scroll-mt-24 border-t border-border bg-bg-alt"
+  aria-labelledby="philosophy-heading"
+>
+  <div class="container-content py-20 md:py-28 lg:py-32">
+    <div class="grid gap-14 lg:grid-cols-12 lg:gap-8">
+      <div class="lg:col-span-5">
+        <p class="eyebrow" data-reveal>
+          04 — Philosophy
+        </p>
+        <h2
+          id="philosophy-heading"
+          class="mt-6 max-w-md font-display text-3xl leading-[1.12] text-ink sm:text-4xl lg:text-[2.75rem]"
+          data-reveal
+        >
+          Restraint is a material.
+        </h2>
+        <p class="mt-6 max-w-sm text-base leading-relaxed text-ink/70" data-reveal>
+          Three principles guide every piece: what is removed, what is shown, and how long it is
+          meant to last.
+        </p>
+
+        <div class="mt-10 w-full max-w-[22rem] overflow-hidden" data-reveal>
+          <Image
+            src={atelier}
+            alt="Wool swatches and an unstructured jacket frame on a wooden work table in north-facing light."
+            widths={[360, 540, 880]}
+            sizes="(min-width: 1024px) 22rem, 80vw"
+            format="webp"
+            quality={78}
+            loading="lazy"
+            decoding="async"
+            class="img-outline aspect-[4/5] w-full object-cover"
+          />
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 lg:col-start-7">
+        <ol class="border-t border-border" data-reveal-group>
+          {principles.map((principle) => (
+            <li class="grid grid-cols-[2.5rem_1fr] gap-5 border-b border-border py-8 md:grid-cols-[3.5rem_1fr] md:gap-8 md:py-10">
+              <span class="text-[0.625rem] uppercase tracking-[0.24em] tabular-nums text-ink/65">
+                {principle.number}
+              </span>
+              <div>
+                <h3 class="font-display text-2xl leading-none text-ink md:text-[1.75rem]">
+                  {principle.title}
+                </h3>
+                <p class="mt-3 max-w-[46ch] text-sm leading-relaxed text-ink/70 md:text-base">
+                  {principle.body}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>

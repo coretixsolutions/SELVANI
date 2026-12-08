@@ -1,0 +1,49 @@
+---
+const facts = [
+  { term: 'Material', detail: 'Wool, cotton, leather' },
+  { term: 'Construction', detail: 'Unlined, architectural' },
+  { term: 'Intention', detail: 'Years of wear' },
+];
+---
+
+<section id="story" class="scroll-mt-24 border-t border-border" aria-labelledby="story-heading">
+  <div class="container-content py-20 md:py-28 lg:py-32">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-8">
+      <div class="lg:col-span-5" data-reveal>
+        <p class="eyebrow">01 — The brand</p>
+        <h2
+          id="story-heading"
+          class="mt-6 font-display text-3xl leading-[1.12] text-ink sm:text-4xl lg:text-[2.75rem]"
+        >
+          A wardrobe that asks for less, and gives back more.
+        </h2>
+      </div>
+
+      <div class="lg:col-span-6 lg:col-start-7">
+        <p class="max-w-[38ch] text-lg leading-relaxed text-ink sm:text-xl" data-reveal>
+          SÉLVANI begins with the cloth. Wool with weight, cotton with structure, leather that
+          softens with wear — chosen for how they age rather than how they photograph.
+        </p>
+
+        <p class="mt-6 max-w-[62ch] text-base leading-relaxed text-ink/70" data-reveal>
+          Silhouettes follow function. A shoulder that holds its line. A hem that hangs where it is
+          told. A coat that does not need an occasion. The collection stays deliberately small so
+          that each piece earns its place in a wardrobe, and stays in rotation long after the season
+          ends.
+        </p>
+
+        <dl
+          class="mt-10 grid gap-6 border-t border-border pt-8 sm:grid-cols-3 sm:gap-8"
+          data-reveal-group
+        >
+          {facts.map((fact) => (
+            <div>
+              <dt class="eyebrow">{fact.term}</dt>
+              <dd class="mt-2 text-sm leading-relaxed text-ink">{fact.detail}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>

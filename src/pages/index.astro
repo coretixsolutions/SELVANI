@@ -1,0 +1,141 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import JsonLd from '@components/JsonLd.astro';
+import heroLandscape from '@assets/images/hero-landscape.jpg';
+import Hero from '@components/sections/Hero.astro';
+import BrandIntro from '@components/sections/BrandIntro.astro';
+import Collections from '@components/sections/Collections.astro';
+import Campaign from '@components/sections/Campaign.astro';
+import Philosophy from '@components/sections/Philosophy.astro';
+import Enquire from '@components/sections/Enquire.astro';
+
+const siteOrigin = Astro.site?.origin ?? 'https://selvani.example';
+---
+
+<BaseLayout
+  title="SÉLVANI — Quiet by design."
+  description="SÉLVANI — premium contemporary fashion. Fewer pieces, clearer form. Wool, cotton and leather cut with restraint and made to stay in rotation. Enquire via WhatsApp."
+  canonicalPath="/"
+  image={heroLandscape}
+  imageAlt="A figure in a long charcoal wool coat over a cream knit, standing in a plaster-walled room in soft window light."
+  overlay
+>
+  <slot name="head">
+    <JsonLd
+      data={[
+        {
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          name: 'SÉLVANI',
+          url: `${siteOrigin}/`,
+          description:
+            'SÉLVANI is a premium contemporary fashion concept: refined essentials in wool, cotton and leather.',
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Organization',
+          name: 'SÉLVANI',
+          url: `${siteOrigin}/`,
+        },
+      ]}
+    />
+  </slot>
+  <Hero />
+  <BrandIntro />
+  <Collections />
+  <Campaign />
+  <Philosophy />
+  <Enquire />
+</BaseLayout>
+
+<script>
+  import { gsap, ScrollTrigger } from '@lib/gsap';
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Only hide reveal targets when JS is running and motion is allowed.
+  if (!reduceMotion) {
+    document.documentElement.classList.add('motion-ready');
+  }
+
+  if (reduceMotion) {
+    // Content is visible by default when motion-ready is absent.
+  } else {
+    gsap.registerPlugin(ScrollTrigger);
+
+    const heroTimeline = gsap.timeline({
+      defaults: { ease: 'power2.out' },
+    });
+
+    const heroLines = gsap.utils.toArray<HTMLElement>('[data-hero-line]');
+    if (heroLines.length) {
+      heroTimeline.fromTo(
+        heroLines,
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.7, stagger: 0.1, delay: 0.15 },
+      );
+    }
+
+    gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
+      gsap.fromTo(
+        el,
+        { opacity: 0, y: 24 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.65,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 82%',
+            once: true,
+          },
+        },
+      );
+    });
+
+    gsap.utils.toArray<HTMLElement>('[data-reveal-group]').forEach((group) => {
+      const items = Array.from(group.children) as HTMLElement[];
+      gsap.fromTo(
+        items,
+        { opacity: 0, y: 24 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.6,
+          ease: 'power2.out',
+          stagger: 0.08,
+          scrollTrigger: {
+            trigger: group,
+            start: 'top 82%',
+            once: true,
+          },
+        },
+      );
+    });
+
+    // Subtle parallax on the campaign image, desktop only.
+    const canParallax =
+      window.matchMedia('(min-width: 768px)').matches &&
+      !window.matchMedia('(pointer: coarse)').matches;
+
+    if (canParallax) {
+      gsap.utils.toArray<HTMLElement>('[data-parallax]').forEach((el) => {
+        gsap.fromTo(
+          el,
+          { yPercent: -5 },
+          {
+            yPercent: 5,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: el.parentElement ?? el,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true,
+            },
+          },
+        );
+      });
+    }
+  }
+</script>

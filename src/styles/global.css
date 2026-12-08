@@ -1,0 +1,249 @@
+@import 'tailwindcss';
+
+/* Restrict Tailwind content scanning to application source only */
+@source not "../../docs";
+@source not "../../.agents";
+@source not "../../brand";
+@source not "../../AGENTS.md";
+@source not "../../package.json";
+
+/*
+  SÉLVANI Design Tokens (Tailwind CSS 4 @theme)
+  Source: docs/DESIGN_SYSTEM.md + brand/tokens.draft.css
+  Fictional concept brand — Phase 03 homepage.
+*/
+
+@theme {
+  /* Colour — primary */
+  --color-ink: #1a1a1a;
+  --color-paper: #f5f1ea;
+  --color-charcoal: #2b2b2b;
+
+  /* Colour — secondary */
+  --color-stone: #e8e2d8;
+  --color-taupe: #b8afa3;
+  --color-warm-grey: #8a847a;
+
+  /* Colour — accent */
+  --color-champagne: #c9a96e;
+  --color-champagne-deep: #7a6233;
+
+  /* Colour — semantic */
+  --color-bg: #f5f1ea;
+  --color-bg-alt: #efe9df;
+  --color-bg-dark: #1a1a1a;
+  --color-border: #d9d2c6;
+  --color-border-strong: #b8afa3;
+  --color-surface: #ffffff;
+  --color-surface-raised: #fbf8f3;
+  --color-text: #1a1a1a;
+  --color-text-muted: #8a847a;
+  --color-text-on-dark: #f5f1ea;
+
+  /* Typography */
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+  --text-3xl: 2.5rem;
+  --text-4xl: 3.5rem;
+  --text-5xl: 5rem;
+
+  --leading-tight: 1.1;
+  --leading-snug: 1.2;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.6;
+
+  --tracking-tight: -0.01em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.05em;
+  --tracking-wider: 0.08em;
+  --tracking-widest: 0.12em;
+
+  /* Spacing extensions */
+  --spacing-18: 4.5rem;
+  --spacing-30: 7.5rem;
+
+  /* Radius */
+  --radius-none: 0;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-full: 9999px;
+
+  /* Containers */
+  --container-sm: 640px;
+  --container-md: 768px;
+  --container-lg: 1024px;
+  --container-xl: 1280px;
+  --container-2xl: 1440px;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+    /* Anchored sections clear the sticky header */
+    scroll-padding-top: 5.5rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: var(--leading-relaxed);
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: var(--color-champagne);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-champagne-deep);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    line-height: var(--leading-tight);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}
+
+@layer components {
+  .container-content {
+    width: 100%;
+    max-width: var(--container-xl);
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .container-content {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .container-content {
+      padding-inline: 3rem;
+    }
+  }
+
+  /* Small editorial label above headings */
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    line-height: 1.4;
+    text-transform: uppercase;
+    letter-spacing: 0.26em;
+    color: color-mix(in srgb, var(--color-ink) 70%, transparent);
+  }
+
+  /* Quiet text link with a hairline underline that draws on hover */
+  .link-quiet {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    padding-bottom: 0.35rem;
+    color: currentColor;
+  }
+
+  .link-quiet::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    background-color: currentColor;
+    opacity: 0.35;
+    transform-origin: left;
+    transition:
+      opacity 150ms ease,
+      transform 250ms ease;
+  }
+
+  .link-quiet:hover::after,
+  .link-quiet:focus-visible::after {
+    opacity: 1;
+  }
+
+  .link-quiet:hover svg,
+  .link-quiet:focus-visible svg {
+    transform: translateX(2px);
+  }
+
+  .link-quiet svg {
+    transition: transform 200ms ease;
+  }
+}
+
+@layer utilities {
+  /*
+    Initial hidden states for motion.
+    Applied only when JavaScript successfully registers GSAP
+    (`.motion-ready` is set by the page script) and motion is allowed.
+  */
+  @media (prefers-reduced-motion: no-preference) {
+    .motion-ready [data-reveal],
+    .motion-ready [data-reveal-group] > *,
+    .motion-ready [data-hero-line] {
+      opacity: 0;
+    }
+  }
+
+  /* Subtle neutral inset outline keeps image edges from blurring */
+  .img-outline {
+    box-shadow: inset 0 0 0 1px rgba(26, 26, 26, 0.06);
+  }
+}

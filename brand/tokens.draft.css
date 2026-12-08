@@ -1,0 +1,77 @@
+/*
+  SÉLVANI — Draft Design Tokens (Tailwind CSS 4 @theme)
+  Phase 01 exploration artifact. NOT application source code.
+  Reference: docs/DESIGN_SYSTEM.md
+  Do not import until Phase 02 scaffolding is approved and implemented.
+*/
+
+@theme {
+  /* Colour — primary */
+  --color-ink: #1A1A1A;
+  --color-paper: #F5F1EA;
+  --color-charcoal: #2B2B2B;
+
+  /* Colour — secondary */
+  --color-stone: #E8E2D8;
+  --color-taupe: #B8AFA3;
+  --color-warm-grey: #8A847A;
+
+  /* Colour — accent */
+  --color-champagne: #C9A96E;
+  --color-champagne-deep: #A8874A;
+
+  /* Colour — semantic */
+  --color-bg: #F5F1EA;
+  --color-bg-alt: #EFE9DF;
+  --color-bg-dark: #1A1A1A;
+  --color-border: #D9D2C6;
+  --color-border-strong: #B8AFA3;
+  --color-surface: #FFFFFF;
+  --color-surface-raised: #FBF8F3;
+  --color-text: #1A1A1A;
+  --color-text-muted: #8A847A;
+  --color-text-on-dark: #F5F1EA;
+
+  /* Typography */
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+  --text-3xl: 2.5rem;
+  --text-4xl: 3.5rem;
+  --text-5xl: 5rem;
+
+  --leading-tight: 1.1;
+  --leading-snug: 1.2;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.6;
+
+  --tracking-tight: -0.01em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.05em;
+  --tracking-wider: 0.08em;
+  --tracking-widest: 0.12em;
+
+  /* Spacing extensions (Tailwind default 4px base retained) */
+  --spacing-18: 4.5rem;
+  --spacing-30: 7.5rem;
+
+  /* Radius */
+  --radius-none: 0;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-full: 9999px;
+
+  /* Containers */
+  --container-sm: 640px;
+  --container-md: 768px;
+  --container-lg: 1024px;
+  --container-xl: 1280px;
+  --container-2xl: 1440px;
+}

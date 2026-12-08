@@ -1,0 +1,364 @@
+---
+import Wordmark from '@components/Wordmark.astro';
+import { navLinks } from '@lib/site';
+import { isWhatsAppConfigured, whatsAppHref } from '@lib/whatsapp';
+
+interface Props {
+  /** Transparent over an image hero; solid on scroll. */
+  overlay?: boolean;
+}
+
+const { overlay = false } = Astro.props;
+const configured = isWhatsAppConfigured();
+const href = whatsAppHref();
+---
+
+<header
+  id="site-header"
+  class:list={['site-header', overlay && 'site-header--overlay']}
+  data-overlay={overlay ? 'true' : 'false'}
+  data-scrolled="false"
+>
+  <div class="container-content header-bar flex items-center justify-between gap-6">
+    <a href="/" class="inline-flex items-center py-1" aria-label="SÉLVANI — home">
+      <Wordmark />
+    </a>
+
+    <nav aria-label="Primary" class="hidden md:block">
+      <ul class="flex items-center gap-8 lg:gap-10">
+        {navLinks.map((link) => (
+          <li>
+            <a href={link.href} class="nav-link">
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="hidden md:block">
+      {configured && href ? (
+        <a href={href} target="_blank" rel="noopener noreferrer" class="nav-link nav-link--accent">
+          Enquire
+        </a>
+      ) : (
+        <span
+          role="link"
+          aria-disabled="true"
+          class="nav-link nav-link--pending"
+          title="WhatsApp number pending configuration"
+          aria-label="Enquire via WhatsApp — number pending configuration"
+        >
+          Enquire
+        </span>
+      )}
+    </div>
+
+    <button
+      type="button"
+      class="menu-toggle -mr-2 inline-flex h-11 w-11 items-center justify-center md:hidden"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      aria-label="Open menu"
+      data-menu-toggle
+    >
+      <span class="relative block h-[10px] w-6" aria-hidden="true">
+        <span class="menu-bar absolute left-0 top-0 h-px w-6 bg-current"></span>
+        <span class="menu-bar absolute left-0 top-[9px] h-px w-6 bg-current"></span>
+      </span>
+    </button>
+  </div>
+</header>
+
+<div
+  id="mobile-menu"
+  class="mobile-menu fixed inset-0 z-40 bg-paper text-ink md:hidden"
+  data-mobile-menu
+  hidden
+>
+  <div class="container-content flex h-full flex-col pb-10 pt-24">
+    <nav aria-label="Mobile" class="flex-1">
+      <ul class="flex flex-col">
+        {navLinks.map((link) => (
+          <li class="mobile-menu__item border-b border-border">
+            <a
+              href={link.href}
+              class="flex items-baseline justify-between py-5 font-display text-3xl leading-none text-ink"
+              data-menu-close
+            >
+              {link.label}
+              <span class="text-[0.625rem] uppercase tracking-[0.24em] text-ink/65 tabular-nums">
+                0{navLinks.indexOf(link) + 1}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="mobile-menu__item border-t border-border pt-6">
+      {configured && href ? (
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="link-quiet text-ink"
+          data-menu-close
+        >
+          Enquire via WhatsApp
+        </a>
+      ) : (
+        <p class="text-[0.625rem] uppercase leading-relaxed tracking-[0.18em] text-ink/65">
+          WhatsApp enquiry
+          <br />
+          number pending configuration
+        </p>
+      )}
+    </div>
+  </div>
+</div>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    width: 100%;
+    border-bottom: 1px solid transparent;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    transition:
+      background-color 240ms ease,
+      color 240ms ease,
+      border-color 240ms ease;
+  }
+
+  .site-header--overlay {
+    position: fixed;
+    inset-inline: 0;
+    top: 0;
+    background-color: transparent;
+    color: var(--color-paper);
+  }
+
+  .header-bar {
+    padding-block: 1.25rem;
+    transition: padding 240ms ease;
+  }
+
+  @media (min-width: 768px) {
+    .header-bar {
+      padding-block: 1.5rem;
+    }
+  }
+
+  .site-header[data-scrolled='true'] {
+    background-color: var(--color-paper);
+    border-bottom-color: var(--color-border);
+    color: var(--color-ink);
+  }
+
+  .site-header[data-scrolled='true'] .header-bar {
+    padding-block: 1rem;
+  }
+
+  .site-header[data-menu-open='true'] {
+    z-index: 60;
+    background-color: var(--color-paper);
+    border-bottom-color: transparent;
+    color: var(--color-ink);
+  }
+
+  .site-header[data-menu-open='true'] .menu-bar:first-child {
+    transform: translateY(4.5px) rotate(45deg);
+  }
+
+  .site-header[data-menu-open='true'] .menu-bar:last-child {
+    transform: translateY(-4.5px) rotate(-45deg);
+  }
+
+  .menu-bar {
+    transition: transform 200ms ease;
+  }
+
+  .nav-link {
+    position: relative;
+    display: inline-block;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: currentColor;
+    opacity: 0.85;
+    transition: opacity 150ms ease;
+  }
+
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: -0.4em;
+    height: 1px;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 220ms ease;
+  }
+
+  .nav-link:hover,
+  .nav-link:focus-visible {
+    opacity: 1;
+  }
+
+  .nav-link:hover::after,
+  .nav-link:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  .nav-link--accent {
+    color: var(--color-champagne-deep);
+    opacity: 1;
+  }
+
+  .nav-link--pending {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+
+  .nav-link--pending::after {
+    display: none;
+  }
+
+  .mobile-menu {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 200ms ease,
+      visibility 200ms ease;
+  }
+
+  .mobile-menu[data-open='true'] {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .mobile-menu__item {
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 260ms ease,
+      transform 260ms ease;
+  }
+
+  .mobile-menu[data-open='true'] .mobile-menu__item {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .mobile-menu[data-open='true'] .mobile-menu__item:nth-child(2) {
+    transition-delay: 60ms;
+  }
+
+  .mobile-menu[data-open='true'] .mobile-menu__item:nth-child(3) {
+    transition-delay: 120ms;
+  }
+
+  .mobile-menu[data-open='true'] .mobile-menu__item:nth-child(4) {
+    transition-delay: 180ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-header,
+    .header-bar,
+    .menu-bar,
+    .nav-link,
+    .nav-link::after,
+    .mobile-menu,
+    .mobile-menu__item {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const header = document.getElementById('site-header');
+  const toggle = header?.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = header ? document.querySelector<HTMLElement>('[data-mobile-menu]') : null;
+  const closeTargets = document.querySelectorAll<HTMLElement>('[data-menu-close]');
+  const desktopQuery = window.matchMedia('(min-width: 768px)');
+
+  const syncHeaderState = () => {
+    if (!header) return;
+    const isOverlay = header.dataset.overlay === 'true';
+    const scrolled = !isOverlay || window.scrollY > 24;
+    header.dataset.scrolled = scrolled ? 'true' : 'false';
+  };
+
+  const setMenu = (open: boolean, restoreFocus = true) => {
+    if (!header || !toggle || !menu) return;
+
+    header.dataset.menuOpen = open ? 'true' : 'false';
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    document.body.style.overflow = open ? 'hidden' : '';
+
+    if (open) {
+      menu.hidden = false;
+      // Allow the browser to paint the closed state before transitioning.
+      requestAnimationFrame(() => menu.setAttribute('data-open', 'true'));
+      menu.querySelector<HTMLElement>('a, button')?.focus();
+      syncHeaderState();
+      return;
+    }
+
+    menu.removeAttribute('data-open');
+    menu.setAttribute('data-hidden-after-transition', 'true');
+    window.setTimeout(() => {
+      if (!menu.hasAttribute('data-open')) menu.hidden = true;
+    }, 220);
+
+    if (restoreFocus) toggle.focus();
+  };
+
+  const trapFocus = (event: KeyboardEvent) => {
+    if (!menu || menu.hidden) return;
+    const focusable = Array.from(
+      menu.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'),
+    ).filter((element) => element.offsetParent !== null);
+    if (!focusable.length) return;
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last?.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first?.focus();
+    }
+  };
+
+  syncHeaderState();
+  window.addEventListener('scroll', syncHeaderState, { passive: true });
+
+  toggle?.addEventListener('click', () => {
+    const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+    setMenu(!isOpen);
+  });
+
+  closeTargets.forEach((element) => {
+    element.addEventListener('click', () => setMenu(false, false));
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && header?.dataset.menuOpen === 'true') {
+      setMenu(false);
+      return;
+    }
+    if (event.key === 'Tab') trapFocus(event);
+  });
+
+  desktopQuery.addEventListener('change', (event) => {
+    if (event.matches && header?.dataset.menuOpen === 'true') setMenu(false, false);
+  });
+</script>

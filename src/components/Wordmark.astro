@@ -1,0 +1,26 @@
+---
+interface Props {
+  size?: 'sm' | 'md' | 'lg';
+  class?: string;
+}
+
+const { size = 'md', class: className = '' } = Astro.props;
+
+// Typographic wordmark treatment: high-contrast serif, all caps,
+// wide tracking, accent retained on the É.
+const sizes = {
+  sm: 'text-[0.9rem] tracking-[0.26em]',
+  md: 'text-[1.05rem] tracking-[0.24em] sm:text-[1.2rem]',
+  lg: 'text-3xl tracking-[0.2em] sm:text-4xl',
+} as const;
+---
+
+<span
+  class:list={[
+    'inline-block font-display font-medium uppercase leading-none text-current',
+    sizes[size],
+    className,
+  ]}
+>
+  SÉLVANI
+</span>

@@ -1,0 +1,46 @@
+---
+import EnquireCta from '@components/EnquireCta.astro';
+import { isWhatsAppConfigured } from '@lib/whatsapp';
+
+const configured = isWhatsAppConfigured();
+---
+
+<section id="enquire" class="scroll-mt-24 bg-ink text-paper" aria-labelledby="enquire-heading">
+  <div class="container-content py-24 md:py-32 lg:py-36">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-8">
+      <div class="lg:col-span-7">
+        <p class="eyebrow text-paper/70" data-reveal>
+          05 — Enquiries
+        </p>
+        <h2
+          id="enquire-heading"
+          class="mt-6 max-w-[18ch] font-display text-4xl leading-[1.05] tracking-tight text-paper sm:text-5xl lg:text-[4rem]"
+          data-reveal
+        >
+          Begin with one piece.
+        </h2>
+      </div>
+
+      <div class="lg:col-span-4 lg:col-start-9 lg:self-end">
+        <p class="max-w-sm text-sm leading-relaxed text-paper/75" data-reveal>
+          Collections are shared by enquiry. Tell us the piece, size and colour you are considering,
+          and we will reply with fabric, fit and availability.
+        </p>
+
+        <div class="mt-8" data-reveal>
+          <EnquireCta label="Enquire via WhatsApp" variant="light" class="w-full sm:w-auto" />
+        </div>
+
+        <p class="mt-4 text-xs leading-relaxed text-paper/55" data-reveal>
+          No prices are listed and no payment is taken on this site.
+        </p>
+
+        {!configured && (
+          <p class="mt-6 border-t border-paper/15 pt-4 text-[0.625rem] uppercase tracking-[0.18em] text-paper/55">
+            WhatsApp number pending configuration
+          </p>
+        )}
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,83 @@
+---
+import { Image } from 'astro:assets';
+import { collections } from '@data/collections';
+import { ArrowUpRight } from '@lucide/astro';
+
+const collectionLinks = Object.fromEntries(
+  collections.map((collection) => [collection.name, `/collections/${collection.slug}`]),
+) as Record<string, string>;
+---
+
+<section
+  id="collections"
+  class="scroll-mt-24 border-t border-border"
+  aria-labelledby="collections-heading"
+>
+  <div class="container-content py-20 md:py-28 lg:py-32">
+    <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-12">
+      <div data-reveal>
+        <p class="eyebrow">02 — Collections</p>
+        <h2
+          id="collections-heading"
+          class="mt-6 max-w-xl font-display text-3xl leading-[1.12] text-ink sm:text-4xl lg:text-[2.75rem]"
+        >
+          Five studies in form, weight and wear.
+        </h2>
+      </div>
+      <p class="max-w-xs text-sm leading-relaxed text-ink/70" data-reveal>
+        Each collection is deliberately small — pieces that work with what is already in the
+        wardrobe rather than replacing it.
+      </p>
+      <a href="/collections" class="link-quiet text-ink" data-reveal>
+        All collections
+        <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
+      </a>
+    </div>
+
+    <ul
+      class="mt-14 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:mt-16 lg:grid-cols-3 lg:gap-x-8"
+      data-reveal-group
+    >
+      {collections.map((collection) => (
+        <li>
+          <article class="group">
+            <div class="relative aspect-[4/5] overflow-hidden bg-stone">
+              <Image
+                src={collection.hero}
+                alt={collection.heroAlt}
+                widths={[420, 620, 880]}
+                sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
+                format="webp"
+                quality={78}
+                loading="lazy"
+                decoding="async"
+                class="img-outline h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+              />
+            </div>
+
+            <div class="mt-5 flex items-baseline justify-between gap-4">
+              <h3 class="font-display text-2xl leading-none text-ink">{collection.name}</h3>
+              <span class="text-[0.625rem] uppercase tracking-[0.24em] tabular-nums text-ink/65">
+                {collection.index}
+              </span>
+            </div>
+
+            <p class="mt-3 max-w-[36ch] text-sm leading-relaxed text-ink/70">
+              {collection.tagline}
+            </p>
+
+            <a href={collectionLinks[collection.name]} class="link-quiet mt-5 text-ink">
+              View collection
+              <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </article>
+        </li>
+      ))}
+    </ul>
+
+    <p class="mt-14 border-t border-border pt-6 text-xs leading-relaxed text-ink/65" data-reveal>
+      No prices are listed. Each piece is shared by enquiry, with fabric, fit and availability
+      confirmed directly.
+    </p>
+  </div>
+</section>

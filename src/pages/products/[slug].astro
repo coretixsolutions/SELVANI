@@ -1,0 +1,212 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumbs from '@components/Breadcrumbs.astro';
+import ProductCard from '@components/ProductCard.astro';
+import ProductEnquiry from '@components/ProductEnquiry.tsx';
+import JsonLd from '@components/JsonLd.astro';
+import { Image } from 'astro:assets';
+import { getProduct, getRelatedProducts, allProducts } from '@data/products';
+import { getCollection, getCollectionName } from '@data/collections';
+import type { Product } from '@data/types';
+
+export function getStaticPaths() {
+  return allProducts.map((product) => ({
+    params: { slug: product.slug },
+    props: { product },
+  }));
+}
+
+interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+const collection = getCollection(product.collection);
+const related = getRelatedProducts(product);
+const whatsappNumber = import.meta.env.PUBLIC_WHATSAPP_NUMBER ?? null;
+
+const siteBase = Astro.site?.origin ?? 'https://selvani.example';
+const pageUrl = `${siteBase}/products/${product.slug}`;
+const primaryImage = new URL(product.primaryImage.src, siteBase).href;
+
+const graph = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name,
+    description: product.description.join(' '),
+    image: product.gallery.map((item) => new URL(item.src.src, siteBase).href),
+    brand: { '@type': 'Brand', name: 'SÉLVANI' },
+    category: collection?.name,
+    additionalType: 'https://schema.org/Product',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteBase}/` },
+      { '@type': 'ListItem', position: 2, name: 'Collections', item: `${siteBase}/collections` },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: collection?.name ?? product.collection,
+        item: `${siteBase}/collections/${product.collection}`,
+      },
+      { '@type': 'ListItem', position: 4, name: product.name, item: pageUrl },
+    ],
+  },
+];
+
+const breadcrumb = [
+  { label: 'Home', href: '/' },
+  { label: 'Collections', href: '/collections' },
+  { label: collection?.name ?? product.collection, href: `/collections/${product.collection}` },
+  { label: product.name },
+];
+---
+
+<BaseLayout
+  title={`${product.name} — SÉLVANI`}
+  description={product.tagline}
+  canonicalPath={`/products/${product.slug}`}
+  image={product.primaryImage}
+  imageAlt={product.primaryImageAlt}
+  type="product"
+>
+  <slot name="head">
+    <JsonLd data={graph} />
+  </slot>
+
+  <section class="border-t border-border bg-bg-alt">
+    <div class="container-content py-12 md:py-16 lg:py-20">
+      <Breadcrumbs items={breadcrumb} />
+    </div>
+  </section>
+
+  <section class="border-t border-border">
+    <div class="container-content py-12 md:py-16 lg:py-20">
+      <div class="grid gap-12 lg:grid-cols-12 lg:gap-10">
+        <div class="lg:col-span-7">
+          <div class="relative aspect-[4/5] overflow-hidden bg-stone">
+            <Image
+              src={product.primaryImage}
+              alt={product.primaryImageAlt}
+              widths={[640, 960, 1280]}
+              sizes="(min-width: 1024px) 58vw, 92vw"
+              format="webp"
+              quality={80}
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+              class="img-outline h-full w-full object-cover"
+            />
+          </div>
+
+          {product.gallery.length > 1 && (
+            <div class="mt-6 grid gap-4 sm:grid-cols-2">
+              {product.gallery.slice(1).map((image) => (
+                <div class="relative aspect-[4/5] overflow-hidden bg-stone">
+                  <Image
+                    src={image.src}
+                    alt={image.alt}
+                    widths={[420, 620, 880]}
+                    sizes="(min-width: 640px) 28vw, 92vw"
+                    format="webp"
+                    quality={78}
+                    loading="lazy"
+                    decoding="async"
+                    class="img-outline h-full w-full object-cover"
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div class="lg:col-span-5">
+          <p class="eyebrow">{collection?.name ?? product.collection} — Piece</p>
+          <h1 class="mt-6 font-display text-4xl leading-[1.05] tracking-tight text-ink sm:text-5xl">
+            {product.name}
+          </h1>
+          <p class="mt-4 font-display text-xl leading-snug text-ink/75">{product.tagline}</p>
+
+          <div class="mt-8 space-y-4">
+            {product.description.map((paragraph) => (
+              <p class="text-sm leading-relaxed text-ink/70 sm:text-base">{paragraph}</p>
+            ))}
+          </div>
+
+          <ProductEnquiry
+            client:visible
+            productName={product.name}
+            collectionName={collection?.name ?? product.collection}
+            sizes={product.sizes}
+            colours={product.colours}
+            whatsappNumber={whatsappNumber}
+          />
+
+          <dl class="mt-10 border-t border-border pt-8">
+            <div class="grid gap-1 py-4 sm:grid-cols-[8rem_1fr] sm:gap-6">
+              <dt class="text-[0.6875rem] uppercase tracking-[0.18em] text-ink/65">Material</dt>
+              <dd class="text-sm leading-relaxed text-ink">{product.material}</dd>
+            </div>
+            <div class="grid gap-1 border-t border-border py-4 sm:grid-cols-[8rem_1fr] sm:gap-6">
+              <dt class="text-[0.6875rem] uppercase tracking-[0.18em] text-ink/65">Construction</dt>
+              <dd class="text-sm leading-relaxed text-ink">{product.construction}</dd>
+            </div>
+            <div class="grid gap-1 border-t border-border py-4 sm:grid-cols-[8rem_1fr] sm:gap-6">
+              <dt class="text-[0.6875rem] uppercase tracking-[0.18em] text-ink/65">Fit</dt>
+              <dd class="text-sm leading-relaxed text-ink">{product.fit}</dd>
+            </div>
+            <div class="grid gap-1 border-t border-border py-4 sm:grid-cols-[8rem_1fr] sm:gap-6">
+              <dt class="text-[0.6875rem] uppercase tracking-[0.18em] text-ink/65">Care</dt>
+              <dd class="text-sm leading-relaxed text-ink">{product.care}</dd>
+            </div>
+          </dl>
+
+          <p class="mt-6 text-xs leading-relaxed text-ink/65">
+            No price is listed. Fabric, fit and availability are confirmed by enquiry.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {related.length > 0 && (
+    <section class="border-t border-border bg-bg-alt" aria-labelledby="related-heading">
+      <div class="container-content py-20 md:py-24 lg:py-28">
+        <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p class="eyebrow">Related pieces</p>
+            <h2
+              id="related-heading"
+              class="mt-4 font-display text-3xl leading-[1.12] text-ink sm:text-4xl"
+            >
+              More from {collection?.name ?? 'the collection'}
+            </h2>
+          </div>
+          <a href={`/collections/${product.collection}`} class="link-quiet text-ink">
+            View collection
+            <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path
+                d="M3 8h10M9 4l4 4-4 4"
+                stroke="currentColor"
+                stroke-width="1.25"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </a>
+        </div>
+
+        <ul class="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8">
+          {related.map((item) => (
+            <li>
+              <ProductCard product={item} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+</BaseLayout>

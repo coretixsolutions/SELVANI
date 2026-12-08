@@ -1,0 +1,56 @@
+---
+import { isWhatsAppConfigured, whatsAppHref } from '@lib/whatsapp';
+
+interface Props {
+  label?: string;
+  message?: string;
+  variant?: 'primary' | 'secondary' | 'light';
+  class?: string;
+}
+
+const {
+  label = 'Enquire via WhatsApp',
+  message,
+  variant = 'primary',
+  class: className = '',
+} = Astro.props;
+
+const href = whatsAppHref(message);
+const configured = isWhatsAppConfigured();
+
+const base =
+  'inline-flex min-h-11 items-center justify-center px-7 py-3 text-[0.7rem] uppercase tracking-[0.14em] transition-[background-color,color,border-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-deep active:translate-y-px';
+
+const variants = {
+  primary: 'bg-ink text-paper hover:bg-charcoal',
+  secondary: 'border border-border text-ink hover:border-border-strong hover:bg-stone/50',
+  light: 'bg-paper text-ink hover:bg-stone',
+} as const;
+
+const disabledVariants = {
+  primary: 'bg-ink/35 text-paper/65 cursor-not-allowed',
+  secondary: 'border border-border/70 text-text-muted cursor-not-allowed',
+  light: 'bg-paper/35 text-ink/65 cursor-not-allowed',
+} as const;
+---
+
+{configured && href ? (
+  <a
+    href={href}
+    target="_blank"
+    rel="noopener noreferrer"
+    class:list={[base, variants[variant], className]}
+  >
+    {label}
+  </a>
+) : (
+  <span
+    role="link"
+    aria-disabled="true"
+    aria-label={`${label} — WhatsApp number pending configuration`}
+    title="WhatsApp number pending configuration"
+    class:list={[base, disabledVariants[variant], className]}
+  >
+    {label}
+  </span>
+)}

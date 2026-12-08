@@ -1,0 +1,148 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { Image } from 'astro:assets';
+import Breadcrumbs from '@components/Breadcrumbs.astro';
+import ProductCard from '@components/ProductCard.astro';
+import EnquireCta from '@components/EnquireCta.astro';
+import { collections } from '@data/collections';
+import { getProductsByCollection } from '@data/products';
+import { ArrowRight } from '@lucide/astro';
+import JsonLd from '@components/JsonLd.astro';
+
+const siteOrigin = Astro.site?.origin ?? 'https://selvani.example';
+
+const breadcrumb = [
+  { label: 'Home', href: '/' },
+  { label: 'Collections', href: undefined },
+];
+
+const graph = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Collections — SÉLVANI',
+    description:
+      'Five collections by SÉLVANI: Tailoring, Knitwear, Outerwear, Essentials and Evening. Concept pieces, shared by enquiry.',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteOrigin}/` },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Collections',
+        item: `${siteOrigin}/collections`,
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="Collections — SÉLVANI"
+  description="Five collections by SÉLVANI: Tailoring, Knitwear, Outerwear, Essentials and Evening. Concept pieces shared by enquiry, with fabric, fit and availability confirmed directly."
+  canonicalPath="/collections"
+  overlay={false}
+>
+  <slot name="head">
+    <JsonLd data={graph} />
+  </slot>
+
+  <section class="border-t border-border bg-bg-alt">
+    <div class="container-content py-20 md:py-28 lg:py-32">
+      <Breadcrumbs items={breadcrumb} />
+
+      <div class="mt-8 max-w-3xl">
+        <p class="eyebrow">Collections</p>
+        <h1 class="mt-6 font-display text-4xl leading-[1.05] tracking-tight text-ink sm:text-5xl lg:text-[3.75rem]">
+          Five studies in form, weight and wear.
+        </h1>
+        <p class="mt-6 max-w-[48ch] text-base leading-relaxed text-ink/70 sm:text-lg">
+          Each collection is deliberately small — pieces that work with what is already in the
+          wardrobe rather than replacing it. Shared by enquiry, with fabric, fit and availability
+          confirmed directly.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  {collections.map((collection) => {
+    const products = getProductsByCollection(collection.slug);
+    return (
+      <section class="border-t border-border" aria-labelledby={`${collection.slug}-heading`}>
+        <div class="container-content py-20 md:py-28 lg:py-32">
+          <div class="grid gap-10 lg:grid-cols-12 lg:gap-8">
+            <div class="lg:col-span-5">
+              <p class="eyebrow">
+                {collection.index} — {collection.name}
+              </p>
+              <h2
+                id={`${collection.slug}-heading`}
+                class="mt-6 font-display text-3xl leading-[1.12] text-ink sm:text-4xl lg:text-[2.75rem]"
+              >
+                {collection.tagline}
+              </h2>
+              <p class="mt-6 max-w-[42ch] text-base leading-relaxed text-ink/70">
+                {collection.summary}
+              </p>
+              <a href={`/collections/${collection.slug}`} class="link-quiet mt-8 text-ink">
+                View the collection
+                <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+
+            <div class="lg:col-span-7">
+              <div class="relative aspect-[4/5] overflow-hidden bg-stone">
+                <Image
+                  src={collection.hero}
+                  alt={collection.heroAlt}
+                  widths={[640, 960, 1280]}
+                  sizes="(min-width: 1024px) 58vw, 92vw"
+                  format="webp"
+                  quality={78}
+                  loading="lazy"
+                  decoding="async"
+                  class="img-outline h-full w-full object-cover"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-14 border-t border-border pt-10">
+            <p class="text-[0.6875rem] uppercase tracking-[0.18em] text-ink/65">
+              Pieces in this collection
+            </p>
+            <ul class="mt-8 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8">
+              {products.map((product) => (
+                <li>
+                  <ProductCard product={product} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+    );
+  })}
+
+  <section class="border-t border-border bg-ink text-paper">
+    <div class="container-content py-20 md:py-24">
+      <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div class="max-w-xl">
+          <p class="eyebrow text-paper/70">Enquiries</p>
+          <h2 class="mt-6 font-display text-3xl leading-[1.12] text-paper sm:text-4xl">
+            Begin with one piece.
+          </h2>
+        </div>
+        <div class="flex flex-col items-start gap-4">
+          <EnquireCta label="Enquire via WhatsApp" variant="light" />
+          <p class="text-xs leading-relaxed text-paper/55">
+            No prices are listed and no payment is taken on this site.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

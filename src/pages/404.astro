@@ -1,0 +1,36 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+
+const title = 'Page not found — SÉLVANI';
+const description =
+  'The page you were looking for could not be found. Return to the SÉLVANI homepage or browse the collections.';
+---
+
+<BaseLayout title={title} description={description} canonicalPath="/404">
+  <section class="flex min-h-[70vh] items-center px-6 py-24 sm:px-8 lg:px-12">
+    <div class="mx-auto w-full max-w-3xl text-center">
+      <p class="text-[11px] uppercase tracking-[0.24em] text-ink/65">404</p>
+      <h1 class="mt-6 font-display text-5xl leading-[0.95] tracking-tight text-ink sm:text-6xl lg:text-7xl">
+        Page not found
+      </h1>
+      <p class="mx-auto mt-8 max-w-xl text-base leading-relaxed text-ink/70 sm:text-lg">
+        The page you requested is not available. It may have moved, or the address may be
+        incomplete.
+      </p>
+      <div class="mt-12 flex flex-col items-center justify-center gap-4 sm:flex-row">
+        <a
+          href="/"
+          class="inline-flex min-h-11 items-center justify-center border border-ink bg-ink px-8 py-3 text-[11px] uppercase tracking-[0.2em] text-paper transition-colors duration-300 hover:bg-transparent hover:text-ink focus-visible:outline-offset-4"
+        >
+          Return home
+        </a>
+        <a
+          href="/collections"
+          class="inline-flex min-h-11 items-center justify-center border border-ink/20 px-8 py-3 text-[11px] uppercase tracking-[0.2em] text-ink transition-colors duration-300 hover:border-ink hover:bg-ink hover:text-paper focus-visible:outline-offset-4"
+        >
+          Browse collections
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

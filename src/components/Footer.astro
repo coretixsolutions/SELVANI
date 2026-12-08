@@ -1,0 +1,107 @@
+---
+import { navLinks, siteName, tagline } from '@lib/site';
+import { isWhatsAppConfigured, whatsAppHref } from '@lib/whatsapp';
+
+const year = new Date().getFullYear();
+const enquiryHref = whatsAppHref();
+const enquiryConfigured = isWhatsAppConfigured();
+
+const companyLinks = [
+  { label: 'Philosophy', href: '/#philosophy' },
+  { label: 'Campaign', href: '/#campaign' },
+  { label: 'Enquire', href: '/#enquire' },
+];
+
+const socialLinks = ['Instagram', 'Pinterest', 'Journal'];
+---
+
+<footer id="contact" class="bg-ink text-paper">
+  <div class="container-content pt-16 pb-10 md:pt-20 md:pb-12">
+    <div class="grid gap-12 border-b border-paper/15 pb-12 md:grid-cols-12 md:gap-8 md:pb-16">
+      <div class="md:col-span-5">
+        <a href="/" class="font-display text-3xl tracking-[0.08em] text-paper">
+          {siteName}
+        </a>
+        <p class="mt-4 max-w-sm font-display text-2xl leading-snug text-paper/80">{tagline}</p>
+        <p class="mt-6 max-w-sm text-sm leading-relaxed text-paper/60">
+          A premium contemporary fashion concept by Coretix Solutions. Created for portfolio
+          demonstration — no real sales, no pricing, no checkout.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7 md:justify-items-end">
+        <div>
+          <p class="text-[0.68rem] uppercase tracking-[0.14em] text-paper/60">Navigate</p>
+          <ul class="mt-4 flex flex-col gap-3">
+            {navLinks.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  class="text-sm text-paper/75 transition-colors duration-150 hover:text-paper"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <p class="text-[0.68rem] uppercase tracking-[0.14em] text-paper/60">Company</p>
+          <ul class="mt-4 flex flex-col gap-3">
+            {companyLinks.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  class="text-sm text-paper/75 transition-colors duration-150 hover:text-paper"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+            <li>
+              {enquiryConfigured && enquiryHref ? (
+                <a
+                  href={enquiryHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-sm text-paper/75 transition-colors duration-150 hover:text-paper"
+                >
+                  WhatsApp enquiry
+                </a>
+              ) : (
+                <span class="text-sm text-paper/55" title="WhatsApp number pending configuration">
+                  WhatsApp (pending)
+                </span>
+              )}
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="text-[0.68rem] uppercase tracking-[0.14em] text-paper/60">Elsewhere</p>
+          <ul class="mt-4 flex flex-col gap-3">
+            {socialLinks.map((label) => (
+              <li>
+                <span
+                  class="text-sm text-paper/55"
+                  aria-disabled="true"
+                  title="Social link placeholder"
+                >
+                  {label}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-4 pt-8 text-xs tracking-[0.04em] text-paper/60 md:flex-row md:items-center md:justify-between">
+      <p>
+        &copy; {year} {siteName}. Concept brand by Coretix Solutions.
+      </p>
+      <p>Fictional portfolio demonstration. No real products or transactions.</p>
+    </div>
+  </div>
+</footer>

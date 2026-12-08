@@ -1,0 +1,116 @@
+---
+import '../styles/global.css';
+import Header from '@components/Header.astro';
+import Footer from '@components/Footer.astro';
+import { siteName } from '@lib/site';
+
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  /** Full document title. */
+  title?: string;
+  description?: string;
+  /** Open Graph / Twitter card type. */
+  type?: 'website' | 'article' | 'product';
+  /** Path (relative to the site root) used for canonical and og:url. */
+  canonicalPath?: string;
+  /** Hero image used for og:image / twitter:image when available. */
+  image?: ImageMetadata;
+  /** Alt text for the social image. */
+  imageAlt?: string;
+  /** Transparent header for image-led pages; becomes solid on scroll. */
+  overlay?: boolean;
+}
+
+const {
+  title = 'SÉLVANI — Quiet by design.',
+  description = 'SÉLVANI is a premium contemporary fashion concept: refined essentials in wool, cotton and leather, defined by material honesty and architectural restraint. Enquiries by WhatsApp.',
+  type = 'website',
+  canonicalPath,
+  image,
+  imageAlt,
+  overlay = false,
+} = Astro.props;
+
+const site = Astro.site ?? new URL('https://selvani.example');
+const canonicalUrl = new URL(canonicalPath ?? Astro.url.pathname, site).href;
+const socialImage = image ? new URL(image.src, site).href : null;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#F5F1EA" />
+    <meta name="color-scheme" content="light" />
+
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content="en" />
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+    {socialImage && <meta property="og:image" content={socialImage} />}
+    {socialImage && imageAlt && <meta property="og:image:alt" content={imageAlt} />}
+    {socialImage && <meta property="og:image:width" content={String(image!.width)} />}
+    {socialImage && <meta property="og:image:height" content={String(image!.height)} />}
+
+    <meta name="twitter:card" content={socialImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {socialImage && <meta name="twitter:image" content={socialImage} />}
+    {socialImage && imageAlt && <meta name="twitter:image:alt" content={imageAlt} />}
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <slot name="head" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    {/*
+      Motion gate: reveal targets are only hidden when motion is allowed and
+      JavaScript is available. If the motion bundle never initialises, the
+      class is removed so content can never stay invisible.
+    */}
+    <script is:inline>
+      (function () {
+        var allowed = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!allowed) return;
+        var root = document.documentElement;
+        root.classList.add('motion-ready');
+        window.setTimeout(function () {
+          if (root.dataset.motionReady !== 'confirmed') {
+            root.classList.remove('motion-ready');
+          }
+        }, 3000);
+      })();
+    </script>
+  </head>
+
+  <body class="bg-paper text-ink antialiased">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-paper"
+    >
+      Skip to content
+    </a>
+
+    <Header overlay={overlay} />
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <Footer />
+  </body>
+</html>
